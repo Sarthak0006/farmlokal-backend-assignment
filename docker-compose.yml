@@ -1,0 +1,117 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      - DB_HOST=mysql
+      - DB_USER=root
+      - DB_PASSWORD=rootpassword
+      - DB_NAME=farmlokal
+      - DB_PORT=3306
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - LOG_LEVEL=info
+      - EXTERNAL_API_URL=https://dummyjson.com
+      # Authentication & API Keys
+      - OAUTH_CLIENT_ID=farmlokal-admin
+      - OAUTH_CLIENT_SECRET=9f4c2a8d1b9e44d6a73e2cfe9b8e6a1cdd0a8e0c7a0c4f3b2c9a6b4d8f1e3a9c
+      - OAUTH_TOKEN_URL=http://localhost:3000/api/auth/token
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - public-net  # Access from Frontend/Host
+      - private-net # Access to DB/Redis
+    volumes:
+      - ./backend/src:/usr/src/app/src
+      - /usr/src/app/node_modules
+
+  seed:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    command: npx ts-node src/scripts/seed.ts
+    environment:
+      - DB_HOST=mysql
+      - DB_USER=root
+      - DB_PASSWORD=rootpassword
+      - DB_NAME=farmlokal
+      - DB_PORT=3306
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - private-net
+    profiles: ["tools"]
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_API_URL=http://localhost:3000
+    depends_on:
+      - backend
+    networks:
+      - public-net
+    volumes:
+      - ./frontend/src:/usr/src/app/src
+
+  mysql:
+    image: mysql:8.0
+    command: --default-authentication-plugin=mysql_native_password
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: farmlokal
+    ports:
+      # Security: Only bind to localhost if needed for local tools (DataGrip, etc.)
+      # - "127.0.0.1:3307:3306"
+      []
+    volumes:
+      - mysql_data:/var/lib/mysql
+      # - ./docker/mysql/init:/docker-entrypoint-initdb.d # For seeding later
+    networks:
+      - private-net
+    healthcheck:
+      test: ["CMD", "mysqladmin" ,"ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 10
+
+  redis:
+    image: redis:alpine
+    restart: always
+    ports:
+      # Security: Only bind to localhost if needed for local tools
+      # - "127.0.0.1:6380:6379"
+      []
+    volumes:
+      - redis_data:/data
+    networks:
+      - private-net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+networks:
+  public-net:
+    driver: bridge
+  private-net:
+    driver: bridge
+    internal: true # Disables external internet access for containers on this network (optional, adds more security)
+
+volumes:
+  mysql_data:
+  redis_data:

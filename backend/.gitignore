@@ -1,0 +1,14 @@
+# Ignore node modules
+node_modules/
+
+# Ignore environment files
+.env*
+
+# Ignore build/dist folders
+dist/
+
+# Ignore logs
+logs/
+
+# Ignore VSCode settings
+.vscode
