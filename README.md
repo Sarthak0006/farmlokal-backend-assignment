@@ -1,6 +1,6 @@
-# FarmLokal - Production-Grade Full-Stack System
+# Production-Grade Full-Stack System
 
-FarmLokal is a reference implementation showcasing **enterprise-grade patterns** for building high-performance, resilient, and scalable full-stack applications. It demonstrates advanced architectural patterns typically found in production systems handling millions of records and high concurrent traffic.
+Production-Grade Full-Stack System is a reference implementation showcasing **enterprise-grade patterns** for building high-performance, resilient, and scalable full-stack applications. It demonstrates advanced architectural patterns typically found in production systems handling millions of records and high concurrent traffic.
 
 ## 📂 Project Structure
 
@@ -90,14 +90,14 @@ LOG_LEVEL=info
 DB_HOST=mysql
 DB_USER=root
 DB_PASSWORD=rootpassword
-DB_NAME=farmlokal
+DB_NAME=
 
 # Redis
 REDIS_HOST=redis
 REDIS_PORT=6379
 
 # OAuth (Internal)
-OAUTH_CLIENT_ID=farmlokal-admin
+OAUTH_CLIENT_ID=
 OAUTH_CLIENT_SECRET=9f4c2a8d1b9e44d6a73e2cfe9b8e6a1cdd0a8e0c7a0c4f3b2c9a6b4d8f1e3a9c
 OAUTH_TOKEN_URL=http://localhost:3000/api/auth/token
 
